@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiLoad - Панель логиста</title>
+    <style>
+        /* ============================================
+           ОСНОВНЫЕ СТИЛИ (CSS Reset & Base)
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1976d2;
+            --primary-hover: #1565c0;
+            --sidebar-bg: #263238;
+            --sidebar-text: #eceff1;
+            --main-bg: #f5f7fa;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --info: #2196f3;
+            --shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-lg: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Inter', 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--main-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           LAYOUT - SIDEBAR & MAIN CONTENT
+           ============================================ */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: #b0bec5;
+            margin-top: 4px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin: 4px 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* ============================================
+           CONTENT CARDS
+           ============================================ */
+        .card {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* ============================================
+           FORM STYLES
+           ============================================ */
+        .form-section {
+            margin-bottom: 24px;
+        }
+
+        .form-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-label .required {
+            color: var(--danger);
+            margin-left: 4px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background-color: var(--white);
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #9e9e9e;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        /* Radio Button Group */
+        .radio-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .radio-option:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(25, 118, 210, 0.05);
+        }
+
+        .radio-option.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(25, 118, 210, 0.1);
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-option .radio-icon {
+            font-size: 24px;
+        }
+
+        .radio-option .radio-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+            min-width: 200px;
+            padding: 14px 32px;
+            font-size: 16px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:disabled {
+            background-color: #bdbdbd;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: var(--white);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* ============================================
+           RESULTS SECTION
+           ============================================ */
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-header {
+            background: linear-gradient(135deg, var(--primary-color), #1976d2);
+            color: var(--white);
+            padding: 24px;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+        }
+
+        .results-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .results-main {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            padding: 24px;
+            background-color: var(--white);
+        }
+
+        .result-card {
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .result-card.highlight {
+            background-color: rgba(25, 118, 210, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .result-card.highlight .result-value {
+            color: var(--primary-color);
+        }
+
+        .result-unit {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* ============================================
+           VISUALIZATION - TRUCK/WAGON VIEW
+           ============================================ */
+        .visualization-section {
+            padding: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .visualization-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .visualization-container {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .visualization-box {
+            flex: 1;
+            min-width: 300px;
+            background-color: #fafafa;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .visualization-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .visualization-box-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .visualization-box-stats {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .truck-view {
+            width: 100%;
+            height: 200px;
+            background-color: var(--white);
+            border: 2px solid #90a4ae;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .truck-outline {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px dashed #b0bec5;
+            border-radius: 4px;
+        }
+
+        .pipe-circle {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            border: 2px solid #1565c0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .pipe-circle.small {
+            width: 20px;
+            height: 20px;
+        }
+
+        .pipe-circle.large {
+            width: 40px;
+            height: 40px;
+        }
+
+        /* ============================================
+           PROGRESS BAR
+           ============================================ */
+        .progress-section {
+            margin-top: 16px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), #42a5f5);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.success {
+            background: linear-gradient(90deg, var(--success), #81c784);
+        }
+
+        .progress-fill.warning {
+            background: linear-gradient(90deg, var(--warning), #ffb74d);
+        }
+
+        /* ============================================
+           LOADING STATE
+           ============================================ */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255,255,255,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e0e0e0;
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            margin-top: 16px;
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           ALERTS & NOTIFICATIONS
+           ============================================ */
+        .alert {
+            padding: 16px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-info {
+            background-color: #e3f2fd;
+            border: 1px solid #90caf9;
+            color: #1565c0;
+        }
+
+        .alert-warning {
+            background-color: #fff3e0;
+            border: 1px solid #ffcc80;
+            color: #e65100;
+        }
+
+        .alert-success {
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            color: #2e7d32;
+        }
+
+        .alert-icon {
+            font-size: 20px;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 1024px) {
+            .results-main {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+                padding: 16px;
+            }
+
+            .form-row,
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .results-main {
+                grid-template-columns: 1fr;
+            }
+
+            .visualization-container {
+                flex-direction: column;
+            }
+        }
+
+        /* ============================================
+           UTILITY CLASSES
+           ============================================ */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .mt-2 { margin-top: 8px; }
+        .mt-4 { margin-top: 16px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-4 { margin-bottom: 16px; }
+        .hidden { display: none; }
+        
+        /* Pipe info in dropdown */
+        .pipe-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .pipe-option-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ============================================
+             SIDEBAR NAVIGATION
+             ============================================ -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>📦 OptiLoad</h1>
+                <p>Система управления нагрузкой</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link" href="admin-nsi.html">
+                        <i>🔧</i> НСИ (Админ)
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active">
+                        <i>📋</i> Расчёт загрузки
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link">
+                        <i>📊</i> Отчёты
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link">
+                        <i>⚙️</i> Настройки
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- ============================================
+             MAIN CONTENT AREA
+             ============================================ -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2>Расчёт оптимальной загрузки</h2>
+                <p>Создание нового заказа и расчёт необходимого транспорта</p>
+            </div>
+
+            <!-- ALERT: System Info -->
+            <div class="alert alert-info">
+                <span class="alert-icon">ℹ️</span>
+                <span>Алгоритм расчёта учитывает габариты труб, грузоподъёмность транспорта и правила укладки. Результаты являются рекомендательными.</span>
+            </div>
+
+            <!-- ============================================
+                 ORDER CREATION FORM
+                 ============================================ -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">🚚 Новый расчёт отгрузки</h3>
+                </div>
+                <div class="card-body">
+                    <form id="calculationForm">
+                        <!-- Section 1: Pipe Selection -->
+                        <div class="form-section">
+                            <h4 class="form-section-title">1. Параметры груза</h4>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="pipeType">
+                                        Тип трубы <span class="required">*</span>
+                                    </label>
+                                    <select class="form-select" id="pipeType" required>
+                                        <option value="">Выберите тип трубы...</option>
+                                        <option value="PIPE-001" data-diameter="530" data-wall="8" data-weight="0.103" data-length="12.0">
+                                            PIPE-001: Ø530мм, стенка 8мм
+                                        </option>
+                                        <option value="PIPE-002" data-diameter="720" data-wall="10" data-weight="0.175" data-length="12.0">
+                                            PIPE-002: Ø720мм, стенка 10мм
+                                        </option>
+                                        <option value="PIPE-003" data-diameter="1020" data-wall="12" data-weight="0.298" data-length="12.0">
+                                            PIPE-003: Ø1020мм, стенка 12мм
+                                        </option>
+                                        <option value="PIPE-004" data-diameter="1220" data-wall="14" data-weight="0.416" data-length="12.0">
+                                            PIPE-004: Ø1220мм, стенка 14мм
+                                        </option>
+                                        <option value="PIPE-005" data-diameter="1420" data-wall="16" data-weight="0.554" data-length="12.0">
+                                            PIPE-005: Ø1420мм, стенка 16мм
+                                        </option>
+                                    </select>
+                                    <div class="pipe-option-info mt-2" id="pipeInfo"></div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="quantity">
+                                        Количество (шт) <span class="required">*</span>
+                                    </label>
+                                    <input type="number" class="form-input" id="quantity" placeholder="100" min="1" max="10000" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Transport Selection -->
+                        <div class="form-section">
+                            <h4 class="form-section-title">2. Тип транспорта</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Приоритетный транспорт <span class="required">*</span></label>
+                                <div class="radio-group" id="transportType">
+                                    <label class="radio-option selected" data-value="truck">
+                                        <input type="radio" name="transport" value="truck" checked>
+                                        <span class="radio-icon">🚛</span>
+                                        <span class="radio-label">
+                                            <strong>Автофура</strong><br>
+                                            <small>Грузоподъёмность: 20-25 т</small>
+                                        </span>
+                                    </label>
+                                    <label class="radio-option" data-value="rail">
+                                        <input type="radio" name="transport" value="rail">
+                                        <span class="radio-icon">🚂</span>
+                                        <span class="radio-label">
+                                            <strong>Ж/Д Вагон</strong><br>
+                                            <small>Грузоподъёмность: 68-71 т</small>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Additional Options -->
+                        <div class="form-section">
+                            <h4 class="form-section-title">3. Дополнительные параметры</h4>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="maxVehicles">
+                                        Макс. количество транспорта (шт)
+                                    </label>
+                                    <input type="number" class="form-input" id="maxVehicles" placeholder="50" min="1" max="500">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="priority">
+                                        Приоритет расчёта
+                                    </label>
+                                    <select class="form-select" id="priority">
+                                        <option value="weight">По весу (минимум транспорта)</option>
+                                        <option value="volume">По объёму (максимум заполнения)</option>
+                                        <option value="balanced">Сбалансированный</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Button -->
+                        <div class="form-section text-center mt-4">
+                            <button type="submit" class="btn btn-primary" id="calculateBtn">
+                                <span>🧮</span> Рассчитать оптимальную загрузку
+                            </button>
+                            <button type="button" class="btn btn-secondary mt-2" onclick="resetForm()">
+                                <span>🔄</span> Сбросить форму
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 RESULTS SECTION
+                 ============================================ -->
+            <div class="results-section" id="resultsSection">
+                <div class="card">
+                    <div class="results-header">
+                        <h3>✅ Результаты расчёта</h3>
+                        <p>Оптимальная схема загрузки для выбранного заказа</p>
+                    </div>
+                    
+                    <div class="results-main">
+                        <div class="result-card highlight">
+                            <div class="result-label">Требуется транспорта</div>
+                            <div class="result-value" id="resultVehicles">5</div>
+                            <div class="result-unit">шт</div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-label">Труб на единицу</div>
+                            <div class="result-value" id="resultPipesPerVehicle">21</div>
+                            <div class="result-unit">шт</div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-label">Общий вес</div>
+                            <div class="result-value" id="resultTotalWeight">64.5</div>
+                            <div class="result-unit">тонн</div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-label">Загрузка объёма</div>
+                            <div class="result-value" id="resultVolumeUtil">92</div>
+                            <div class="result-unit">%</div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bars -->
+                    <div class="card-body">
+                        <div class="progress-section">
+                            <div class="progress-label">
+                                <span>Загрузка по весу</span>
+                                <span id="weightProgressText">85%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill success" id="weightProgress" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-section mt-2">
+                            <div class="progress-label">
+                                <span>Загрузка по объёму</span>
+                                <span id="volumeProgressText">92%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="volumeProgress" style="width: 92%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visualization -->
+                    <div class="visualization-section">
+                        <h4 class="visualization-title">📐 Визуализация размещения труб (вид сверху)</h4>
+                        
+                        <div class="visualization-container">
+                            <div class="visualization-box">
+                                <div class="visualization-box-header">
+                                    <span class="visualization-box-title">🚛 Автофура (13.6м × 2.5м)</span>
+                                    <span class="visualization-box-stats">21 труба / 20.0 т</span>
+                                </div>
+                                <div class="truck-view" id="truckVisualization">
+                                    <div class="truck-outline"></div>
+                                    <!-- Pipe circles will be generated by JavaScript -->
+                                </div>
+                                <div class="progress-section mt-2">
+                                    <div class="progress-label">
+                                        <span>Эффективность укладки</span>
+                                        <span>92%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill success" style="width: 92%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="visualization-box">
+                                <div class="visualization-box-header">
+                                    <span class="visualization-box-title">🚂 Ж/Д Платформа (25.0м × 3.2м)</span>
+                                    <span class="visualization-box-stats">42 трубы / 70.0 т</span>
+                                </div>
+                                <div class="truck-view" id="railVisualization">
+                                    <div class="truck-outline"></div>
+                                    <!-- Pipe circles will be generated by JavaScript -->
+                                </div>
+                                <div class="progress-section mt-2">
+                                    <div class="progress-label">
+                                        <span>Эффективность укладки</span>
+                                        <span>88%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill warning" style="width: 88%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export Actions -->
+                    <div class="card-body" style="border-top: 1px solid var(--border-color);">
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="exportResults('pdf')">
+                                <span>📄</span> Экспорт в PDF
+                            </button>
+                            <button class="btn btn-secondary" onclick="exportResults('excel')">
+                                <span>📊</span> Экспорт в Excel
+                            </button>
+                            <button class="btn btn-secondary" onclick="exportResults('print')">
+                                <span>🖨️</span> Печать
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================
+         LOADING OVERLAY
+         ============================================ -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Выполняется расчёт оптимальной загрузки...</div>
+    </div>
+
+    <!-- ============================================
+         JAVASCRIPT FOR INTERACTIVITY
+         ============================================ -->
+    <script>
+        // Radio Button Selection
+        document.querySelectorAll('.radio-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.radio-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                this.querySelector('input').checked = true;
+            });
+        });
+
+        // Pipe Type Info Display
+        document.getElementById('pipeType').addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const infoDiv = document.getElementById('pipeInfo');
+            
+            if (this.value) {
+                const diameter = selectedOption.getAttribute('data-diameter');
+                const wall = selectedOption.getAttribute('data-wall');
+                const weight = selectedOption.getAttribute('data-weight');
+                const length = selectedOption.getAttribute('data-length');
+                
+                infoDiv.innerHTML = `
+                    <strong>Параметры:</strong> 
+                    Диаметр: ${diameter}мм | Стенка: ${wall}мм | Вес: ${weight}т/шт | Длина: ${length}м
+                `;
+                infoDiv.style.display = 'block';
+            } else {
+                infoDiv.style.display = 'none';
+            }
+        });
+
+        // Form Submission
+        document.getElementById('calculationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loadingOverlay').classList.add('active');
+            
+            // Simulate calculation delay
+            setTimeout(() => {
+                calculateResults();
+                document.getElementById('loadingOverlay').classList.remove('active');
+            }, 1500);
+        });
+
+        // Calculate Results (Simulation)
+        function calculateResults() {
+            const pipeType = document.getElementById('pipeType').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const transportType = document.querySelector('input[name="transport"]:checked').value;
+            
+            if (!pipeType || !quantity) {
+                alert('Пожалуйста, заполните все обязательные поля');
+                return;
+            }
+            
+            const selectedOption = document.getElementById('pipeType').options[document.getElementById('pipeType').selectedIndex];
+            const weightPerPipe = parseFloat(selectedOption.getAttribute('data-weight'));
+            const diameter = parseInt(selectedOption.getAttribute('data-diameter'));
+            
+            // Simulation calculations
+            let pipesPerVehicle, vehiclesRequired, totalWeight, volumeUtil;
+            
+            if (transportType === 'truck') {
+                pipesPerVehicle = Math.floor(20 / weightPerPipe);
+                vehiclesRequired = Math.ceil(quantity / pipesPerVehicle);
+                totalWeight = (quantity * weightPerPipe).toFixed(1);
+                volumeUtil = Math.min(95, Math.floor(85 + Math.random() * 10));
+            } else {
+                pipesPerVehicle = Math.floor(68 / weightPerPipe);
+                vehiclesRequired = Math.ceil(quantity / pipesPerVehicle);
+                totalWeight = (quantity * weightPerPipe).toFixed(1);
+                volumeUtil = Math.min(92, Math.floor(80 + Math.random() * 12));
+            }
+            
+            // Update results
+            document.getElementById('resultVehicles').textContent = vehiclesRequired;
+            document.getElementById('resultPipesPerVehicle').textContent = pipesPerVehicle;
+            document.getElementById('resultTotalWeight').textContent = totalWeight;
+            document.getElementById('resultVolumeUtil').textContent = volumeUtil;
+            
+            // Update progress bars
+            const weightProgress = Math.min(100, Math.floor((weightPerPipe * pipesPerVehicle) / (transportType === 'truck' ? 25 : 71) * 100));
+            document.getElementById('weightProgress').style.width = weightProgress + '%';
+            document.getElementById('weightProgressText').textContent = weightProgress + '%';
+            
+            document.getElementById('volumeProgress').style.width = volumeUtil + '%';
+            document.getElementById('volumeProgressText').textContent = volumeUtil + '%';
+            
+            // Generate visualization
+            generateVisualization(pipesPerVehicle, diameter, transportType);
+            
+            // Show results section
+            document.getElementById('resultsSection').classList.add('active');
+            
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Generate Pipe Visualization
+        function generateVisualization(pipesCount, diameter, transportType) {
+            const container = transportType === 'truck' 
+                ? document.getElementById('truckVisualization') 
+                : document.getElementById('railVisualization');
+            
+            // Clear existing circles
+            const existingCircles = container.querySelectorAll('.pipe-circle');
+            existingCircles.forEach(circle => circle.remove());
+            
+            // Calculate pipe size based on diameter
+            let pipeSize = 'small';
+            if (diameter >= 1000) pipeSize = 'large';
+            else if (diameter >= 700) pipeSize = '';
+            
+            // Generate circles in rows
+            const maxPipes = Math.min(pipesCount, 30); // Limit for visualization
+            const rows = Math.ceil(Math.sqrt(maxPipes));
+            const pipesPerRow = Math.ceil(maxPipes / rows);
+            
+            const containerWidth = container.offsetWidth - 40;
+            const containerHeight = container.offsetHeight - 40;
+            
+            const circleWidth = pipeSize === 'large' ? 40 : pipeSize === 'small' ? 20 : 30;
+            const spacing = circleWidth + 5;
+            
+            for (let i = 0; i < maxPipes; i++) {
+                const circle = document.createElement('div');
+                circle.className = `pipe-circle ${pipeSize}`;
+                
+                const row = Math.floor(i / pipesPerRow);
+                const col = i % pipesPerRow;
+                
+                const startX = (containerWidth - (pipesPerRow * spacing)) / 2 + 20;
+                const startY = (containerHeight - (rows * spacing)) / 2 + 20;
+                
+                circle.style.left = (startX + col * spacing) + 'px';
+                circle.style.top = (startY + row * spacing) + 'px';
+                
+                container.appendChild(circle);
+            }
+        }
+
+        // Reset Form
+        function resetForm() {
+            document.getElementById('calculationForm').reset();
+            document.getElementById('pipeInfo').style.display = 'none';
+            document.getElementById('resultsSection').classList.remove('active');
+            document.querySelectorAll('.radio-option').forEach((o, index) => {
+                o.classList.toggle('selected', index === 0);
+            });
+        }
+
+        // Export Results
+        function exportResults(format) {
+            alert(`Экспорт в формате ${format.toUpperCase()} будет реализован в следующей версии`);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.getElementById('loadingOverlay').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

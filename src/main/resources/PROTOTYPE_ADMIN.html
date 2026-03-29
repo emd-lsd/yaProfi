@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiLoad - Админ-панель НСИ</title>
+    <style>
+        /* ============================================
+           ОСНОВНЫЕ СТИЛИ (CSS Reset & Base)
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1976d2;
+            --primary-hover: #1565c0;
+            --sidebar-bg: #263238;
+            --sidebar-text: #eceff1;
+            --main-bg: #f5f7fa;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--main-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           LAYOUT - SIDEBAR & MAIN CONTENT
+           ============================================ */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: #b0bec5;
+            margin-top: 4px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin: 4px 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* ============================================
+           CONTENT CARDS & TABLES
+           ============================================ */
+        .card {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-ghost {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-ghost:hover {
+            background-color: #f5f5f5;
+            color: var(--text-primary);
+        }
+
+        .btn-icon {
+            padding: 8px 12px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .btn-icon:hover {
+            background-color: #f5f5f5;
+        }
+
+        .btn-edit { color: var(--primary-color); }
+        .btn-delete { color: var(--danger); }
+
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            background-color: #fafafa;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .data-table tr:hover {
+            background-color: #fafafa;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Indicators */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: #e8f5e9;
+            color: var(--success);
+        }
+
+        .status-inactive {
+            background-color: #ffebee;
+            color: var(--danger);
+        }
+
+        /* Transport Type Icon */
+        .transport-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .transport-icon span {
+            font-size: 18px;
+        }
+
+        /* ============================================
+           MODAL WINDOW
+           ============================================ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--white);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* ============================================
+           TAB CONTENT SWITCHING
+           ============================================ */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+                padding: 16px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+        }
+
+        /* ============================================
+           UTILITY CLASSES
+           ============================================ */
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 8px; }
+        .mb-2 { margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ============================================
+             SIDEBAR NAVIGATION
+             ============================================ -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>📦 OptiLoad</h1>
+                <p>Система управления нагрузкой</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link active" data-tab="pipe-catalog">
+                        <i>🔧</i> Каталог труб
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="transport-fleet">
+                        <i>🚛</i> Автопарк транспорта
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="settings">
+                        <i>⚙️</i> Настройки
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="reports">
+                        <i>📊</i> Отчёты
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- ============================================
+             MAIN CONTENT AREA
+             ============================================ -->
+        <main class="main-content">
+            <!-- TAB 1: PIPE CATALOG -->
+            <div id="pipe-catalog" class="tab-content active">
+                <div class="page-header">
+                    <h2>Справочные данные: Инвентарь труб</h2>
+                    <p>Управление номенклатурой труб для расчёта загрузки транспорта</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Каталог труб</h3>
+                        <button class="btn btn-primary" onclick="openModal('add')">
+                            <span>➕</span> Добавить трубу
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="toolbar">
+                            <div class="search-box">
+                                <input type="text" placeholder="Поиск по диаметру, весу, длине..." id="pipeSearch">
+                            </div>
+                            <button class="btn btn-ghost">
+                                <span>📥</span> Экспорт
+                            </button>
+                            <button class="btn btn-ghost">
+                                <span>🔄</span> Обновить
+                            </button>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Диаметр (мм)</th>
+                                    <th>Стенка (мм)</th>
+                                    <th>Вес (т)</th>
+                                    <th>Длина (м)</th>
+                                    <th>Статус</th>
+                                    <th class="text-right">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>PIPE-001</td>
+                                    <td>530</td>
+                                    <td>8</td>
+                                    <td>0.103</td>
+                                    <td>12.0</td>
+                                    <td><span class="status-badge status-active">Активен</span></td>
+                                    <td class="text-right">
+                                        <button class="btn-icon btn-edit" onclick="openModal('edit', 'PIPE-001')" title="Редактировать">✏️</button>
+                                        <button class="btn-icon btn-delete" onclick="deleteItem('PIPE-001')" title="Удалить">🗑️</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>PIPE-002</td>
+                                    <td>720</td>
+                                    <td>10</td>
+                                    <td>0.175</td>
+                                    <td>12.0</td>
+                                    <td><span class="status-badge status-active">Активен</span></td>
+                                    <td class="text-right">
+                                        <button class="btn-icon btn-edit" onclick="openModal('edit', 'PIPE-002')" title="Редактировать">✏️</button>
+                                        <button class="btn-icon btn-delete" onclick="deleteItem('PIPE-002')" title="Удалить">🗑️</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>PIPE-003</td>
+                                    <td>1020</td>
+                                    <td>12</td>
+                                    <td>0.298</td>
+                                    <td>12.0</td>
+                                    <td><span class="status-badge status-inactive">Неактивен</span></td>
+                                    <td class="text-right">
+                                        <button class="btn-icon btn-edit" onclick="openModal('edit', 'PIPE-003')" title="Редактировать">✏️</button>
+                                        <button class="btn-icon btn-delete" onclick="deleteItem('PIPE-003')" title="Удалить">🗑️</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>PIPE-004</td>
+                                    <td>1220</td>
+                                    <td>14</td>
+                                    <td>0.416</td>
+                                    <td>12.0</td>
+                                    <td><span class="status-badge status-active">Активен</span></td>
+                                    <td class="text-right">
+                                        <button class="btn-icon btn-edit" onclick="openModal('edit', 'PIPE-004')" title="Редактировать">✏️</button>
+                                        <button class="btn-icon btn-delete" onclick="deleteItem('PIPE-004')" title="Удалить">🗑️</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>PIPE-005</td>
+                                    <td>1420</td>
+                                    <td>16</td>
+                                    <td>0.554</td>
+                                    <td>12.0</td>
+                                    <td><span class="status-badge status-active">Активен</span></td>
+                                    <td class="text-right">
+                                        <button class="btn-icon btn-edit" onclick="openModal('edit', 'PIPE-005')" title="Редактировать">✏️</button>
+                                        <button class="btn-icon btn-delete" onclick="deleteItem('PIPE-005')" title="Удалить">🗑️</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: TRANSPORT FLEET -->
+            <div id="transport-fleet" class="tab-content">
+                <div class="page-header">
+                    <h2>Конфигурация типов транспорта</h2>
+                    <p>Управление параметрами транспортных средств для расчёта загрузки</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Автопарк транспорта</h3>
+                        <button class="btn btn-primary" onclick="openTransportModal()">
+                            <span>➕</span> Добавить транспорт
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="toolbar">
+                            <div class="search-box">
+                                <input type="text" placeholder="Поиск по типу, названию..." id="transportSearch">
+                            </div>
+                            <button class="btn btn-ghost">
+                                <span>📥</span> Экспорт
+                            </button>
+                            <button class="btn btn-ghost">
+                                <span>🔄</span> Обновить
+                            </button>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Тип</th>
+                                    <th>Название</th>
+                                    <th>Грузоподъёмность (т)</th>
+                                    <th>Габариты (Ш×В×Д, м)</th>
+                                    <th>Статус</th>
+                                    <th class="text-right">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="transport-icon">
+                                            <span>🚛</span> Авто
+                                        </div>
+                                    </td>
+                                    <td>КАМАЗ-65115</td>
+                                    <td>20.0</td>
+                                    <td>2.5 × 2.8 × 13.0</td>
+                                    <td><span class="status-badge status-active">Активен</span></td>
+                                    <td class="text-right">
+                                        <button class="btn-icon btn-edit" title="Редактировать">✏️</button>
+                                        <button class="btn-icon btn-delete" title="Удалить">🗑️</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="transport-icon">
+                                            <span>🚛</span> Авто
+                                        </div>
+                                    </td>
+                                    <td>Volvo FH16</td>
+                                    <td>25.0</td>
+                                    <td>2.6 × 3.0 × 13.6</td>
+                                    <td><span class="status-badge status-active">Активен</span></td>
+                                    <td class="text-right">
+                                        <button class="btn-icon btn-edit" title="Редактировать">✏️</button>
+                                        <button class="btn-icon btn-delete" title="Удалить">🗑️</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="transport-icon">
+                                            <span>🚂</span> Ж/Д
+                                        </div>
+                                    </td>
+                                    <td>Платформа 13-401</td>
+                                    <td>70.0</td>
+                                    <td>3.2 × 3.5 × 25.0</td>
+                                    <td><span class="status-badge status-active">Активен</span></td>
+                                    <td class="text-right">
+                                        <button class="btn-icon btn-edit" title="Редактировать">✏️</button>
+                                        <button class="btn-icon btn-delete" title="Удалить">🗑️</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="transport-icon">
+                                            <span>🚛</span> Авто
+                                        </div>
+                                    </td>
+                                    <td>Scania R450</td>
+                                    <td>22.0</td>
+                                    <td>2.5 × 2.9 × 13.0</td>
+                                    <td><span class="status-badge status-inactive">Неактивен</span></td>
+                                    <td class="text-right">
+                                        <button class="btn-icon btn-edit" title="Редактировать">✏️</button>
+                                        <button class="btn-icon btn-delete" title="Удалить">🗑️</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: SETTINGS (Placeholder) -->
+            <div id="settings" class="tab-content">
+                <div class="page-header">
+                    <h2>Настройки системы</h2>
+                    <p>Конфигурация параметров системы OptiLoad</p>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <p style="color: var(--text-secondary);">Раздел в разработке...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: REPORTS (Placeholder) -->
+            <div id="reports" class="tab-content">
+                <div class="page-header">
+                    <h2>Отчёты и аналитика</h2>
+                    <p>Статистика использования транспорта и труб</p>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <p style="color: var(--text-secondary);">Раздел в разработке...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================
+         MODAL: EDIT PIPE DETAILS
+         ============================================ -->
+    <div class="modal-overlay" id="pipeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Редактирование параметров трубы</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="pipeForm">
+                    <input type="hidden" id="pipeId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="pipeDiameter">Диаметр (мм)</label>
+                            <input type="number" class="form-input" id="pipeDiameter" placeholder="530" min="100" max="3000">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pipeWall">Стенка (мм)</label>
+                            <input type="number" class="form-input" id="pipeWall" placeholder="8" min="1" max="100">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="pipeWeight">Вес 1 трубы (т)</label>
+                            <input type="number" class="form-input" id="pipeWeight" placeholder="0.103" step="0.001" min="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pipeLength">Длина (м)</label>
+                            <input type="number" class="form-input" id="pipeLength" placeholder="12.0" step="0.1" min="1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pipeStatus">Статус</label>
+                        <select class="form-input" id="pipeStatus">
+                            <option value="active">Активен</option>
+                            <option value="inactive">Неактивен</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pipeNotes">Примечание</label>
+                        <textarea class="form-input" id="pipeNotes" rows="3" placeholder="Дополнительная информация..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+                <button class="btn btn-primary" onclick="savePipe()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         JAVASCRIPT FOR INTERACTIVITY
+         ============================================ -->
+    <script>
+        // Tab Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                // Remove active class from all links
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                // Show selected tab content
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Modal Functions
+        function openModal(mode, pipeId = null) {
+            const modal = document.getElementById('pipeModal');
+            const title = document.getElementById('modalTitle');
+            
+            if (mode === 'add') {
+                title.textContent = 'Добавление новой трубы';
+                document.getElementById('pipeForm').reset();
+                document.getElementById('pipeId').value = '';
+            } else if (mode === 'edit') {
+                title.textContent = 'Редактирование параметров трубы';
+                // Simulate loading data for editing
+                document.getElementById('pipeId').value = pipeId;
+                // In real implementation, fetch data from backend
+                document.getElementById('pipeDiameter').value = '530';
+                document.getElementById('pipeWall').value = '8';
+                document.getElementById('pipeWeight').value = '0.103';
+                document.getElementById('pipeLength').value = '12.0';
+                document.getElementById('pipeStatus').value = 'active';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('pipeModal').classList.remove('active');
+        }
+
+        function openTransportModal() {
+            alert('Функция добавления транспорта будет реализована в следующей версии');
+        }
+
+        function savePipe() {
+            // Simulate save operation
+            const pipeId = document.getElementById('pipeId').value;
+            const diameter = document.getElementById('pipeDiameter').value;
+            const weight = document.getElementById('pipeWeight').value;
+            
+            if (pipeId) {
+                alert(`Труба ${pipeId} обновлена!\nДиаметр: ${diameter} мм, Вес: ${weight} т`);
+            } else {
+                alert(`Новая труба добавлена!\nДиаметр: ${diameter} мм, Вес: ${weight} т`);
+            }
+            closeModal();
+        }
+
+        function deleteItem(itemId) {
+            if (confirm(`Вы уверены, что хотите удалить запись ${itemId}?`)) {
+                alert(`Запись ${itemId} удалена`);
+                // In real implementation, send DELETE request to backend
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('pipeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Search functionality (placeholder)
+        document.getElementById('pipeSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            // In real implementation, filter table rows
+            console.log('Search:', searchTerm);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
